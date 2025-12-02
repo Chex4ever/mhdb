@@ -1,0 +1,39 @@
+/* pages/SearchPage.css */
+.search-page .ant-card {
+  margin-bottom: 16px;
+}
+
+.search-page .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.search-page .ant-statistic-card {
+  text-align: center;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+}
+
+.search-page .ant-statistic-card .ant-card-body {
+  padding: 20px;
+}
+
+.search-page .ant-empty {
+  margin: 40px 0;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .search-page .ant-tabs-nav-wrap {
+    overflow-x: auto;
+  }
+  
+  .search-page .ant-tabs-tab {
+    padding: 8px 12px;
+  }
+  
+  .search-page .ant-card-extra {
+    margin-top: 16px;
+    float: none;
+    text-align: left;
+  }
+}

@@ -1,0 +1,32 @@
+/* pages/PatientList.css */
+.patient-list .ant-card {
+  margin-bottom: 16px;
+}
+
+.patient-list .ant-table-thead > tr > th {
+  background-color: #fafafa;
+  font-weight: bold;
+}
+
+.patient-list .ant-table-row:hover {
+  background-color: #f6ffed;
+}
+
+.patient-list .ant-avatar {
+  margin-right: 8px;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .patient-list .ant-statistic {
+    text-align: center;
+  }
+  
+  .patient-list .ant-statistic-title {
+    font-size: 12px;
+  }
+  
+  .patient-list .ant-statistic-content {
+    font-size: 18px;
+  }
+}
