@@ -1,0 +1,27 @@
+services:
+  postgres:
+    extends:
+      file: docker-compose.yml
+      service: postgres
+
+  backend:
+    extends:
+      file: docker-compose.yml
+      service: backend
+    volumes:
+      - ./backend:/app # Монтируем код для hot reload
+      - ./backend/alembic:/app/alembic
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@postgres/exs
+      - PYTHONPATH=/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    extends:
+      file: docker-compose.yml
+      service: frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Изолируем node_modules
+    environment:
+      CHOKIDAR_USEPOLLING: true # Для hot reload в Docker

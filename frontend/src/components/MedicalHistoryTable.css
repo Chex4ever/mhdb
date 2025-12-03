@@ -1,0 +1,53 @@
+/* components/MedicalHistoryTable.css */
+.medical-history-table .ant-table-row {
+  transition: background-color 0.3s;
+}
+
+.medical-history-table .ant-table-row:hover {
+  background-color: #fafafa;
+}
+
+.row-death {
+  background-color: #fff1f0 !important;
+}
+
+.row-death:hover {
+  background-color: #ffccc7 !important;
+}
+
+.row-duplicate {
+  background-color: #fff7e6 !important;
+}
+
+.row-duplicate:hover {
+  background-color: #ffe7ba !important;
+}
+
+/* Стили для статусных меток */
+.ant-tag {
+  margin: 2px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+/* Адаптивность таблицы */
+@media (max-width: 768px) {
+  .medical-history-table .ant-table {
+    font-size: 12px;
+  }
+  
+  .medical-history-table .ant-table-thead > tr > th,
+  .medical-history-table .ant-table-tbody > tr > td {
+    padding: 8px 4px;
+  }
+}
+
+/* Стили для тултипов */
+.ant-tooltip-inner {
+  font-size: 12px;
+}
+
+/* Стили для пагинации */
+.ant-pagination {
+  margin-top: 16px !important;
+}

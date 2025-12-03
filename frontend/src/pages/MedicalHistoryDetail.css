@@ -1,0 +1,49 @@
+/* pages/MedicalHistoryDetail.css */
+.medical-history-detail {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.medical-history-detail .ant-descriptions-item-label {
+  font-weight: bold;
+  width: 200px;
+}
+
+.medical-history-detail .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.medical-history-detail .ant-timeline-item {
+  padding-bottom: 16px;
+}
+
+/* Стили для печати */
+@media print {
+  .medical-history-detail .ant-card-extra,
+  .medical-history-detail .ant-tabs-nav,
+  .medical-history-detail .ant-space {
+    display: none !important;
+  }
+  
+  .medical-history-detail .ant-card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .medical-history-detail .ant-descriptions-item {
+    display: block;
+    width: 100%;
+  }
+  
+  .medical-history-detail .ant-descriptions-item-label {
+    width: 100%;
+    padding-bottom: 4px;
+  }
+  
+  .medical-history-detail .ant-descriptions-item-content {
+    width: 100%;
+  }
+}
