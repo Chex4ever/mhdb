@@ -1,5 +1,5 @@
-// pages/PatientList.tsx
-import React, { useState } from 'react';
+// frontend\src\pages\PatientList.tsx
+import React, { useState } from "react";
 import {
   Card,
   Table,
@@ -18,7 +18,7 @@ import {
   Statistic,
   Select,
   DatePicker,
-} from 'antd';
+} from "antd";
 import {
   UserAddOutlined,
   EditOutlined,
@@ -28,21 +28,28 @@ import {
   TeamOutlined,
   FilterOutlined,
   ExportOutlined,
-} from '@ant-design/icons';
-import { usePatients, useDeletePatient } from '../services/medicalHistoryService';
-import { Patient } from '../types';
-import dayjs from 'dayjs';
-import './PatientList.css';
+} from "@ant-design/icons";
+import {
+  usePatients,
+  useDeletePatient,
+} from "../services/medicalHistoryService";
+import { Patient } from "../types";
+import dayjs from "dayjs";
+import "./PatientList.css";
 
 const { Search } = Input;
 
 const PatientList: React.FC = () => {
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState("");
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const [form] = Form.useForm();
 
-  const { data: patientsData, isLoading, refetch } = usePatients({
+  const {
+    data: patientsData,
+    isLoading,
+    refetch,
+  } = usePatients({
     search: searchText,
   });
 
@@ -70,10 +77,10 @@ const PatientList: React.FC = () => {
   const handleDelete = async (id: number) => {
     try {
       await deleteMutation.mutateAsync(id);
-      message.success('Пациент удален');
+      message.success("Пациент удален");
       refetch();
     } catch (error) {
-      message.error('Ошибка при удалении');
+      message.error("Ошибка при удалении");
     }
   };
 
@@ -81,12 +88,12 @@ const PatientList: React.FC = () => {
     try {
       const values = await form.validateFields();
       // Здесь должен быть вызов API для сохранения
-      console.log('Save patient:', values);
-      message.success(editingPatient ? 'Пациент обновлен' : 'Пациент добавлен');
+      console.log("Save patient:", values);
+      message.success(editingPatient ? "Пациент обновлен" : "Пациент добавлен");
       setIsModalVisible(false);
       refetch();
     } catch (error) {
-      console.error('Validation failed:', error);
+      console.error("Validation failed:", error);
     }
   };
 
@@ -96,20 +103,20 @@ const PatientList: React.FC = () => {
 
   const columns = [
     {
-      title: 'ФИО',
-      key: 'name',
+      title: "ФИО",
+      key: "name",
       width: 250,
       render: (_: any, record: Patient) => (
         <Space>
-          <Avatar 
-            style={{ backgroundColor: '#1890ff' }}
+          <Avatar
+            style={{ backgroundColor: "#1890ff" }}
             icon={<UserAddOutlined />}
           />
           <div>
-            <div style={{ fontWeight: 'bold' }}>
+            <div style={{ fontWeight: "bold" }}>
               {record.last_name} {record.first_name} {record.patronymic}
             </div>
-            <div style={{ fontSize: '12px', color: '#666' }}>
+            <div style={{ fontSize: "12px", color: "#666" }}>
               ID: {record.id}
             </div>
           </div>
@@ -117,33 +124,29 @@ const PatientList: React.FC = () => {
       ),
     },
     {
-      title: 'Дата рождения',
-      dataIndex: 'birthdate',
-      key: 'birthdate',
+      title: "Дата рождения",
+      dataIndex: "birthdate",
+      key: "birthdate",
       width: 120,
-      render: (date: string) => 
-        date ? new Date(date).toLocaleDateString('ru-RU') : '-',
+      render: (date: string) =>
+        date ? new Date(date).toLocaleDateString("ru-RU") : "-",
     },
     {
-      title: 'Документы',
-      key: 'documents',
+      title: "Документы",
+      key: "documents",
       width: 150,
       render: (_: any, record: Patient) => (
         <Space>
-          {record.snils && (
-            <Tag color="blue">СНИЛС: {record.snils}</Tag>
-          )}
-          {record.police && (
-            <Tag color="green">Полис: {record.police}</Tag>
-          )}
+          {record.snils && <Tag color="blue">СНИЛС: {record.snils}</Tag>}
+          {record.police && <Tag color="green">Полис: {record.police}</Tag>}
         </Space>
       ),
     },
     {
-      title: 'СМО',
-      key: 'smo',
+      title: "СМО",
+      key: "smo",
       width: 150,
-      render: (_: any, record: Patient) => 
+      render: (_: any, record: Patient) =>
         record.smo?.name ? (
           <Tag color="purple">{record.smo.name}</Tag>
         ) : (
@@ -151,34 +154,32 @@ const PatientList: React.FC = () => {
         ),
     },
     {
-      title: 'Историй',
-      key: 'history_count',
+      title: "Историй",
+      key: "history_count",
       width: 100,
       render: () => (
-        <Badge 
-          count={Math.floor(Math.random() * 10)} 
-          style={{ backgroundColor: '#52c41a' }}
+        <Badge
+          count={Math.floor(Math.random() * 10)}
+          style={{ backgroundColor: "#52c41a" }}
         />
       ),
     },
     {
-      title: 'Статус',
-      key: 'status',
+      title: "Статус",
+      key: "status",
       width: 100,
-      render: () => (
-        <Tag color="success">Активен</Tag>
-      ),
+      render: () => <Tag color="success">Активен</Tag>,
     },
     {
-      title: 'Действия',
-      key: 'actions',
+      title: "Действия",
+      key: "actions",
       width: 150,
       render: (_: any, record: Patient) => (
         <Space size="small">
           <Button
             type="text"
             icon={<FileTextOutlined />}
-            onClick={() => console.log('View histories', record.id)}
+            onClick={() => console.log("View histories", record.id)}
             title="Истории болезни"
           />
           <Button
@@ -216,7 +217,7 @@ const PatientList: React.FC = () => {
 
   return (
     <div className="patient-list">
-      <Space direction="vertical" style={{ width: '100%' }} size="large">
+      <Space direction="vertical" style={{ width: "100%" }} size="large">
         {/* Статистика */}
         <Row gutter={[16, 16]}>
           <Col xs={24} sm={12} md={6}>
@@ -225,7 +226,7 @@ const PatientList: React.FC = () => {
                 title="Всего пациентов"
                 value={stats.total}
                 prefix={<TeamOutlined />}
-                valueStyle={{ color: '#1890ff' }}
+                valueStyle={{ color: "#1890ff" }}
               />
             </Card>
           </Col>
@@ -235,7 +236,7 @@ const PatientList: React.FC = () => {
                 title="С историями болезни"
                 value={stats.withHistories}
                 prefix={<FileTextOutlined />}
-                valueStyle={{ color: '#52c41a' }}
+                valueStyle={{ color: "#52c41a" }}
               />
             </Card>
           </Col>
@@ -245,7 +246,7 @@ const PatientList: React.FC = () => {
                 title="Прикреплены к СМО"
                 value={stats.withSMO}
                 prefix={<FilterOutlined />}
-                valueStyle={{ color: '#722ed1' }}
+                valueStyle={{ color: "#722ed1" }}
               />
             </Card>
           </Col>
@@ -255,7 +256,7 @@ const PatientList: React.FC = () => {
                 title="За последний месяц"
                 value={stats.recent}
                 prefix={<TeamOutlined />}
-                valueStyle={{ color: '#fa8c16' }}
+                valueStyle={{ color: "#fa8c16" }}
               />
             </Card>
           </Col>
@@ -263,7 +264,7 @@ const PatientList: React.FC = () => {
 
         {/* Панель управления */}
         <Card>
-          <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+          <Space style={{ width: "100%", justifyContent: "space-between" }}>
             <Search
               placeholder="Поиск пациентов по ФИО, СНИЛС или полису"
               allowClear
@@ -271,13 +272,11 @@ const PatientList: React.FC = () => {
               onSearch={handleSearch}
               style={{ width: 400 }}
             />
-            
+
             <Space>
-              <Button icon={<ExportOutlined />}>
-                Экспорт
-              </Button>
-              <Button 
-                type="primary" 
+              <Button icon={<ExportOutlined />}>Экспорт</Button>
+              <Button
+                type="primary"
                 icon={<UserAddOutlined />}
                 onClick={handleAdd}
               >
@@ -306,23 +305,20 @@ const PatientList: React.FC = () => {
 
       {/* Модальное окно добавления/редактирования */}
       <Modal
-        title={editingPatient ? 'Редактировать пациента' : 'Добавить пациента'}
+        title={editingPatient ? "Редактировать пациента" : "Добавить пациента"}
         open={isModalVisible}
         onOk={handleModalOk}
         onCancel={handleModalCancel}
         width={600}
         confirmLoading={false}
       >
-        <Form
-          form={form}
-          layout="vertical"
-        >
+        <Form form={form} layout="vertical">
           <Row gutter={16}>
             <Col span={8}>
               <Form.Item
                 name="last_name"
                 label="Фамилия"
-                rules={[{ required: true, message: 'Введите фамилию' }]}
+                rules={[{ required: true, message: "Введите фамилию" }]}
               >
                 <Input placeholder="Иванов" />
               </Form.Item>
@@ -331,51 +327,36 @@ const PatientList: React.FC = () => {
               <Form.Item
                 name="first_name"
                 label="Имя"
-                rules={[{ required: true, message: 'Введите имя' }]}
+                rules={[{ required: true, message: "Введите имя" }]}
               >
                 <Input placeholder="Иван" />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item
-                name="patronymic"
-                label="Отчество"
-              >
+              <Form.Item name="patronymic" label="Отчество">
                 <Input placeholder="Иванович" />
               </Form.Item>
             </Col>
           </Row>
-          
-          <Form.Item
-            name="birthdate"
-            label="Дата рождения"
-          >
-            <DatePicker style={{ width: '100%' }} format="DD.MM.YYYY" />
+
+          <Form.Item name="birthdate" label="Дата рождения">
+            <DatePicker style={{ width: "100%" }} format="DD.MM.YYYY" />
           </Form.Item>
-          
+
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item
-                name="snils"
-                label="СНИЛС"
-              >
+              <Form.Item name="snils" label="СНИЛС">
                 <Input placeholder="123-456-789 00" />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item
-                name="police"
-                label="Полис ОМС"
-              >
+              <Form.Item name="police" label="Полис ОМС">
                 <Input placeholder="1234567890123456" />
               </Form.Item>
             </Col>
           </Row>
-          
-          <Form.Item
-            name="id_smo"
-            label="Страховая организация (СМО)"
-          >
+
+          <Form.Item name="id_smo" label="Страховая организация (СМО)">
             <Select placeholder="Выберите СМО">
               <Select.Option value={1}>СМО 1</Select.Option>
               <Select.Option value={2}>СМО 2</Select.Option>

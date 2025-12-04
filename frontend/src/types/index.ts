@@ -1,4 +1,4 @@
-// types/index.ts
+// frontend\src\types\index.ts
 export interface Patient {
   id: number;
   first_name?: string;
@@ -35,8 +35,8 @@ export interface MedicalHistory {
   actualization_date?: string;
   duplicate_check: boolean;
   came_from_morgue_date?: string;
-  payment_type?: 'oms' | 'budget' | 'other';
-  result?: 'died' | 'discharged' | 'transferred';
+  payment_type?: "oms" | "budget" | "other";
+  result?: "died" | "discharged" | "transferred";
   patient?: Patient;
   patient_id?: number;
   id_retention?: number;
@@ -53,7 +53,7 @@ export interface MedicalHistoryMovement {
   subject: string;
   change_at: string;
   previous_movement?: number;
-  location_type?: 'archive' | 'department' | 'smo' | 'morgue' | 'other_org';
+  location_type?: "archive" | "department" | "smo" | "morgue" | "other_org";
 }
 
 export interface MedicalHistoryCreate {
@@ -68,8 +68,8 @@ export interface MedicalHistoryCreate {
   trup?: boolean;
   scan_conclusion?: string;
   defect_code?: string;
-  payment_type?: 'oms' | 'budget' | 'other';
-  result?: 'died' | 'discharged' | 'transferred';
+  payment_type?: "oms" | "budget" | "other";
+  result?: "died" | "discharged" | "transferred";
   patient_id?: number;
 }
 
@@ -86,7 +86,7 @@ export interface MedicalHistorySearchParams {
   page?: number;
   size?: number;
   sort_by?: string;
-  sort_order?: 'asc' | 'desc';
+  sort_order?: "asc" | "desc";
 }
 
 export interface PatientCreate {
@@ -105,7 +105,7 @@ export interface Retention {
   id: number;
   comment?: string;
   id_mek?: number;
-  status?: 'withheld' | 'disputed' | 'challenge';
+  status?: "withheld" | "disputed" | "challenge";
 }
 
 export interface RequestForSelection {

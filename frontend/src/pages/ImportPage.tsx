@@ -1,5 +1,5 @@
-// pages/ImportPage.tsx
-import React, { useState, useRef } from 'react';
+// frontend\src\pages\ImportPage.tsx
+import React, { useState, useRef } from "react";
 import {
   Card,
   Row,
@@ -20,7 +20,7 @@ import {
   Statistic,
   Badge,
   Tooltip,
-} from 'antd';
+} from "antd";
 import {
   UploadOutlined,
   FileExcelOutlined,
@@ -31,10 +31,10 @@ import {
   HistoryOutlined,
   ReloadOutlined,
   EyeOutlined,
-} from '@ant-design/icons';
-import type { UploadProps, UploadFile } from 'antd/es/upload/interface';
-import { medicalHistoryService } from '../services/medicalHistoryService';
-import './ImportPage.css';
+} from "@ant-design/icons";
+import type { UploadProps, UploadFile } from "antd/es/upload/interface";
+import { medicalHistoryService } from "../services/medicalHistoryService";
+import "./ImportPage.css";
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -59,7 +59,7 @@ interface ImportHistory {
   id: number;
   filename: string;
   date: string;
-  status: 'success' | 'partial' | 'failed';
+  status: "success" | "partial" | "failed";
   total: number;
   imported: number;
   user: string;
@@ -77,36 +77,68 @@ const ImportPage: React.FC = () => {
 
   // История импорта (в реальности из API)
   const importHistory: ImportHistory[] = [
-    { id: 1, filename: 'export_2024-01-15.xlsx', date: '15.01.2024 10:30', status: 'success', total: 150, imported: 150, user: 'admin' },
-    { id: 2, filename: 'mis_export_2024-01-14.csv', date: '14.01.2024 14:20', status: 'partial', total: 200, imported: 198, user: 'expert' },
-    { id: 3, filename: 'data_2024-01-13.xls', date: '13.01.2024 09:15', status: 'failed', total: 100, imported: 0, user: 'admin' },
-    { id: 4, filename: 'export_2024-01-12.xlsx', date: '12.01.2024 16:45', status: 'success', total: 180, imported: 180, user: 'secretary' },
+    {
+      id: 1,
+      filename: "export_2024-01-15.xlsx",
+      date: "15.01.2024 10:30",
+      status: "success",
+      total: 150,
+      imported: 150,
+      user: "admin",
+    },
+    {
+      id: 2,
+      filename: "mis_export_2024-01-14.csv",
+      date: "14.01.2024 14:20",
+      status: "partial",
+      total: 200,
+      imported: 198,
+      user: "expert",
+    },
+    {
+      id: 3,
+      filename: "data_2024-01-13.xls",
+      date: "13.01.2024 09:15",
+      status: "failed",
+      total: 100,
+      imported: 0,
+      user: "admin",
+    },
+    {
+      id: 4,
+      filename: "export_2024-01-12.xlsx",
+      date: "12.01.2024 16:45",
+      status: "success",
+      total: 180,
+      imported: 180,
+      user: "secretary",
+    },
   ];
 
   // Шаги импорта
   const steps = [
     {
-      title: 'Выбор файла',
-      description: 'Загрузите файл из МИС',
+      title: "Выбор файла",
+      description: "Загрузите файл из МИС",
     },
     {
-      title: 'Предпросмотр',
-      description: 'Проверьте данные перед импортом',
+      title: "Предпросмотр",
+      description: "Проверьте данные перед импортом",
     },
     {
-      title: 'Импорт',
-      description: 'Загрузка данных в систему',
+      title: "Импорт",
+      description: "Загрузка данных в систему",
     },
     {
-      title: 'Результат',
-      description: 'Итоги импорта',
+      title: "Результат",
+      description: "Итоги импорта",
     },
   ];
 
   // Обработка загрузки файла
-  const handleUpload: UploadProps['customRequest'] = async (options) => {
+  const handleUpload: UploadProps["customRequest"] = async (options) => {
     const { file, onSuccess, onError } = options;
-    
+
     setUploading(true);
     setCurrentStep(1);
 
@@ -114,16 +146,16 @@ const ImportPage: React.FC = () => {
       // Предпросмотр данных (в реальности парсинг файла)
       const preview = await parseFileForPreview(file as File);
       setPreviewData(preview);
-      
+
       if (onSuccess) {
-        onSuccess('ok');
+        onSuccess("ok");
       }
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error("Upload error:", error);
       if (onError) {
-        onError(new Error('Ошибка загрузки файла'));
+        onError(new Error("Ошибка загрузки файла"));
       }
-      message.error('Ошибка при загрузке файла');
+      message.error("Ошибка при загрузке файла");
     } finally {
       setUploading(false);
     }
@@ -135,11 +167,41 @@ const ImportPage: React.FC = () => {
       // Имитация парсинга файла
       setTimeout(() => {
         const mockData = [
-          { year: 2024, number: 1234, patient_name: 'Иванов И.И.', department: 'Терапия', diagnosis: 'Грипп' },
-          { year: 2024, number: 1235, patient_name: 'Петров П.П.', department: 'Хирургия', diagnosis: 'Аппендицит' },
-          { year: 2024, number: 1236, patient_name: 'Сидоров С.С.', department: 'Кардиология', diagnosis: 'Гипертония' },
-          { year: 2024, number: 1237, patient_name: 'Кузнецова А.В.', department: 'Гинекология', diagnosis: 'Беременность' },
-          { year: 2024, number: 1238, patient_name: 'Васильев В.В.', department: 'Неврология', diagnosis: 'Мигрень' },
+          {
+            year: 2024,
+            number: 1234,
+            patient_name: "Иванов И.И.",
+            department: "Терапия",
+            diagnosis: "Грипп",
+          },
+          {
+            year: 2024,
+            number: 1235,
+            patient_name: "Петров П.П.",
+            department: "Хирургия",
+            diagnosis: "Аппендицит",
+          },
+          {
+            year: 2024,
+            number: 1236,
+            patient_name: "Сидоров С.С.",
+            department: "Кардиология",
+            diagnosis: "Гипертония",
+          },
+          {
+            year: 2024,
+            number: 1237,
+            patient_name: "Кузнецова А.В.",
+            department: "Гинекология",
+            diagnosis: "Беременность",
+          },
+          {
+            year: 2024,
+            number: 1238,
+            patient_name: "Васильев В.В.",
+            department: "Неврология",
+            diagnosis: "Мигрень",
+          },
         ];
         resolve(mockData);
       }, 1000);
@@ -149,7 +211,7 @@ const ImportPage: React.FC = () => {
   // Начало импорта
   const handleStartImport = async () => {
     if (fileList.length === 0) {
-      message.warning('Выберите файл для импорта');
+      message.warning("Выберите файл для импорта");
       return;
     }
 
@@ -159,7 +221,7 @@ const ImportPage: React.FC = () => {
     try {
       const file = fileList[0].originFileObj as File;
       const result = await medicalHistoryService.importFromMIS(file);
-      
+
       // Имитация результата импорта
       const mockResult: ImportResult = {
         total: 150,
@@ -167,21 +229,29 @@ const ImportPage: React.FC = () => {
         failed: 5,
         duplicates: 3,
         errors: [
-          { row: 15, error: 'Некорректный номер ИБ', data: { number: 'abc' } },
-          { row: 32, error: 'Отсутствует год', data: { year: null } },
-          { row: 78, error: 'Дубликат записи', data: { year: 2024, number: 1234 } },
+          { row: 15, error: "Некорректный номер ИБ", data: { number: "abc" } },
+          { row: 32, error: "Отсутствует год", data: { year: null } },
+          {
+            row: 78,
+            error: "Дубликат записи",
+            data: { year: 2024, number: 1234 },
+          },
         ],
         warnings: [
-          { row: 5, warning: 'Отсутствует диагноз', data: { ds: null } },
-          { row: 42, warning: 'Некорректная дата', data: { date_in: '2024-13-45' } },
+          { row: 5, warning: "Отсутствует диагноз", data: { ds: null } },
+          {
+            row: 42,
+            warning: "Некорректная дата",
+            data: { date_in: "2024-13-45" },
+          },
         ],
       };
 
       setImportResult(mockResult);
       setCurrentStep(3);
-      message.success('Импорт завершен');
+      message.success("Импорт завершен");
     } catch (error) {
-      message.error('Ошибка при импорте');
+      message.error("Ошибка при импорте");
       setCurrentStep(0);
     } finally {
       setUploading(false);
@@ -191,44 +261,44 @@ const ImportPage: React.FC = () => {
   // Колонки для предпросмотра
   const previewColumns = [
     {
-      title: 'Год',
-      dataIndex: 'year',
-      key: 'year',
+      title: "Год",
+      dataIndex: "year",
+      key: "year",
     },
     {
-      title: '№ ИБ',
-      dataIndex: 'number',
-      key: 'number',
+      title: "№ ИБ",
+      dataIndex: "number",
+      key: "number",
     },
     {
-      title: 'ФИО пациента',
-      dataIndex: 'patient_name',
-      key: 'patient_name',
+      title: "ФИО пациента",
+      dataIndex: "patient_name",
+      key: "patient_name",
     },
     {
-      title: 'Отделение',
-      dataIndex: 'department',
-      key: 'department',
+      title: "Отделение",
+      dataIndex: "department",
+      key: "department",
     },
     {
-      title: 'Диагноз',
-      dataIndex: 'diagnosis',
-      key: 'diagnosis',
+      title: "Диагноз",
+      dataIndex: "diagnosis",
+      key: "diagnosis",
     },
   ];
 
   // Колонки для ошибок
   const errorColumns = [
     {
-      title: 'Строка',
-      dataIndex: 'row',
-      key: 'row',
+      title: "Строка",
+      dataIndex: "row",
+      key: "row",
       width: 80,
     },
     {
-      title: 'Ошибка',
-      dataIndex: 'error',
-      key: 'error',
+      title: "Ошибка",
+      dataIndex: "error",
+      key: "error",
       render: (error: string) => (
         <Tag color="red" icon={<CloseCircleOutlined />}>
           {error}
@@ -236,9 +306,9 @@ const ImportPage: React.FC = () => {
       ),
     },
     {
-      title: 'Данные',
-      dataIndex: 'data',
-      key: 'data',
+      title: "Данные",
+      dataIndex: "data",
+      key: "data",
       render: (data: any) => (
         <Tooltip title={JSON.stringify(data, null, 2)}>
           <Button type="text" icon={<EyeOutlined />} size="small">
@@ -251,8 +321,8 @@ const ImportPage: React.FC = () => {
 
   // Свойства Upload компонента
   const uploadProps: UploadProps = {
-    name: 'file',
-    accept: '.xlsx,.xls,.csv',
+    name: "file",
+    accept: ".xlsx,.xls,.csv",
     fileList,
     beforeUpload: (file) => {
       setFileList([file]);
@@ -269,10 +339,14 @@ const ImportPage: React.FC = () => {
   // Статистика импорта
   const getImportStats = () => {
     if (!importResult) return null;
-    
-    const successPercent = Math.round((importResult.success / importResult.total) * 100);
-    const failedPercent = Math.round((importResult.failed / importResult.total) * 100);
-    
+
+    const successPercent = Math.round(
+      (importResult.success / importResult.total) * 100
+    );
+    const failedPercent = Math.round(
+      (importResult.failed / importResult.total) * 100
+    );
+
     return (
       <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
         <Col xs={24} sm={8}>
@@ -280,7 +354,7 @@ const ImportPage: React.FC = () => {
             title="Всего записей"
             value={importResult.total}
             prefix={<FileExcelOutlined />}
-            valueStyle={{ color: '#1890ff' }}
+            valueStyle={{ color: "#1890ff" }}
           />
         </Col>
         <Col xs={24} sm={8}>
@@ -288,7 +362,7 @@ const ImportPage: React.FC = () => {
             title="Успешно импортировано"
             value={importResult.success}
             prefix={<CheckCircleOutlined />}
-            valueStyle={{ color: '#52c41a' }}
+            valueStyle={{ color: "#52c41a" }}
           />
           <Progress percent={successPercent} status="active" size="small" />
         </Col>
@@ -297,7 +371,7 @@ const ImportPage: React.FC = () => {
             title="Ошибки"
             value={importResult.failed}
             prefix={<CloseCircleOutlined />}
-            valueStyle={{ color: '#f5222d' }}
+            valueStyle={{ color: "#f5222d" }}
           />
           <Progress percent={failedPercent} status="exception" size="small" />
         </Col>
@@ -307,7 +381,7 @@ const ImportPage: React.FC = () => {
 
   return (
     <div className="import-page">
-      <Space direction="vertical" style={{ width: '100%' }} size="large">
+      <Space direction="vertical" style={{ width: "100%" }} size="large">
         {/* Заголовок */}
         <Card>
           <Row justify="space-between" align="middle">
@@ -347,7 +421,7 @@ const ImportPage: React.FC = () => {
         {/* Область загрузки файла */}
         {currentStep === 0 && (
           <Card>
-            <Space direction="vertical" style={{ width: '100%' }} size="large">
+            <Space direction="vertical" style={{ width: "100%" }} size="large">
               <Alert
                 type="info"
                 message="Требования к файлу"
@@ -356,12 +430,14 @@ const ImportPage: React.FC = () => {
                     <li>Формат: Excel (.xlsx, .xls) или CSV (.csv)</li>
                     <li>Кодировка: UTF-8 (для CSV файлов)</li>
                     <li>Максимальный размер: 50 MB</li>
-                    <li>Обязательные колонки: Год, № ИБ, ФИО пациента, Отделение</li>
+                    <li>
+                      Обязательные колонки: Год, № ИБ, ФИО пациента, Отделение
+                    </li>
                   </ul>
                 }
                 showIcon
               />
-              
+
               <div className="upload-area">
                 <Upload.Dragger {...uploadProps}>
                   <p className="ant-upload-drag-icon">
@@ -414,7 +490,7 @@ const ImportPage: React.FC = () => {
               size="small"
               bordered
             />
-            
+
             <Alert
               type="warning"
               message="Проверьте данные перед импортом"
@@ -428,29 +504,34 @@ const ImportPage: React.FC = () => {
         {/* Процесс импорта */}
         {currentStep === 2 && (
           <Card>
-            <Space direction="vertical" style={{ width: '100%' }} align="center">
+            <Space
+              direction="vertical"
+              style={{ width: "100%" }}
+              align="center"
+            >
               <Progress
                 type="circle"
                 percent={uploading ? 75 : 100}
-                status={uploading ? 'active' : 'success'}
+                status={uploading ? "active" : "success"}
               />
-              
+
               <Title level={3} style={{ marginTop: 24 }}>
-                {uploading ? 'Идет импорт данных...' : 'Импорт завершен!'}
+                {uploading ? "Идет импорт данных..." : "Импорт завершен!"}
               </Title>
-              
+
               <Text type="secondary">
-                {uploading 
-                  ? 'Пожалуйста, не закрывайте страницу до завершения процесса'
-                  : 'Данные успешно загружены в систему'
-                }
+                {uploading
+                  ? "Пожалуйста, не закрывайте страницу до завершения процесса"
+                  : "Данные успешно загружены в систему"}
               </Text>
-              
+
               {uploading && (
                 <Timeline style={{ marginTop: 24 }}>
                   <Timeline.Item color="green">Парсинг файла</Timeline.Item>
                   <Timeline.Item color="green">Валидация данных</Timeline.Item>
-                  <Timeline.Item color="blue">Импорт в базу данных</Timeline.Item>
+                  <Timeline.Item color="blue">
+                    Импорт в базу данных
+                  </Timeline.Item>
                   <Timeline.Item color="gray">Создание записей</Timeline.Item>
                 </Timeline>
               )}
@@ -464,9 +545,9 @@ const ImportPage: React.FC = () => {
             <Title level={3}>
               <CheckCircleOutlined /> Результаты импорта
             </Title>
-            
+
             {getImportStats()}
-            
+
             {/* Ошибки и предупреждения */}
             <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
               {importResult.errors.length > 0 && (
@@ -476,7 +557,10 @@ const ImportPage: React.FC = () => {
                       <Space>
                         <CloseCircleOutlined />
                         <span>Ошибки импорта</span>
-                        <Badge count={importResult.errors.length} style={{ backgroundColor: '#f5222d' }} />
+                        <Badge
+                          count={importResult.errors.length}
+                          style={{ backgroundColor: "#f5222d" }}
+                        />
                       </Space>
                     }
                     size="small"
@@ -490,7 +574,7 @@ const ImportPage: React.FC = () => {
                   </Card>
                 </Col>
               )}
-              
+
               {importResult.warnings.length > 0 && (
                 <Col xs={24} lg={12}>
                   <Card
@@ -498,7 +582,10 @@ const ImportPage: React.FC = () => {
                       <Space>
                         <WarningOutlined />
                         <span>Предупреждения</span>
-                        <Badge count={importResult.warnings.length} style={{ backgroundColor: '#faad14' }} />
+                        <Badge
+                          count={importResult.warnings.length}
+                          style={{ backgroundColor: "#faad14" }}
+                        />
                       </Space>
                     }
                     size="small"
@@ -516,9 +603,11 @@ const ImportPage: React.FC = () => {
                 </Col>
               )}
             </Row>
-            
+
             {/* Действия после импорта */}
-            <Space style={{ marginTop: 24, width: '100%', justifyContent: 'center' }}>
+            <Space
+              style={{ marginTop: 24, width: "100%", justifyContent: "center" }}
+            >
               <Button
                 type="primary"
                 icon={<ReloadOutlined />}
@@ -548,7 +637,8 @@ const ImportPage: React.FC = () => {
               Год, № ИБ, ФИО пациента, Отделение, Дата поступления
             </Descriptions.Item>
             <Descriptions.Item label="Опциональные поля">
-              Отчество, Дата рождения, Полис, СНИЛС, Диагноз, Дата выписки, Исход
+              Отчество, Дата рождения, Полис, СНИЛС, Диагноз, Дата выписки,
+              Исход
             </Descriptions.Item>
             <Descriptions.Item label="Формат дат">
               ДД.ММ.ГГГГ или ГГГГ-ММ-ДД
@@ -571,9 +661,9 @@ const ImportPage: React.FC = () => {
         <Table
           columns={[
             {
-              title: 'Файл',
-              dataIndex: 'filename',
-              key: 'filename',
+              title: "Файл",
+              dataIndex: "filename",
+              key: "filename",
               render: (filename: string) => (
                 <Space>
                   <FileExcelOutlined />
@@ -582,19 +672,34 @@ const ImportPage: React.FC = () => {
               ),
             },
             {
-              title: 'Дата',
-              dataIndex: 'date',
-              key: 'date',
+              title: "Дата",
+              dataIndex: "date",
+              key: "date",
             },
             {
-              title: 'Статус',
-              dataIndex: 'status',
-              key: 'status',
+              title: "Статус",
+              dataIndex: "status",
+              key: "status",
               render: (status: string) => {
-                const statusConfig: Record<string, { color: string; icon: React.ReactNode; text: string }> = {
-                  success: { color: 'green', icon: <CheckCircleOutlined />, text: 'Успешно' },
-                  partial: { color: 'orange', icon: <WarningOutlined />, text: 'Частично' },
-                  failed: { color: 'red', icon: <CloseCircleOutlined />, text: 'Ошибка' },
+                const statusConfig: Record<
+                  string,
+                  { color: string; icon: React.ReactNode; text: string }
+                > = {
+                  success: {
+                    color: "green",
+                    icon: <CheckCircleOutlined />,
+                    text: "Успешно",
+                  },
+                  partial: {
+                    color: "orange",
+                    icon: <WarningOutlined />,
+                    text: "Частично",
+                  },
+                  failed: {
+                    color: "red",
+                    icon: <CloseCircleOutlined />,
+                    text: "Ошибка",
+                  },
                 };
                 const config = statusConfig[status];
                 return (
@@ -605,8 +710,8 @@ const ImportPage: React.FC = () => {
               },
             },
             {
-              title: 'Статистика',
-              key: 'stats',
+              title: "Статистика",
+              key: "stats",
               render: (_, record) => (
                 <Text>
                   {record.imported}/{record.total}
@@ -614,13 +719,13 @@ const ImportPage: React.FC = () => {
               ),
             },
             {
-              title: 'Пользователь',
-              dataIndex: 'user',
-              key: 'user',
+              title: "Пользователь",
+              dataIndex: "user",
+              key: "user",
             },
             {
-              title: 'Действия',
-              key: 'actions',
+              title: "Действия",
+              key: "actions",
               render: () => (
                 <Button type="link" size="small">
                   Детали

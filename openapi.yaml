@@ -1,0 +1,1112 @@
+openapi: 3.0.0
+info:
+  title: Medical History Database API
+  description: API для системы учёта медицинских историй болезни
+  version: 1.0.0
+  contact:
+    name: Медицинская информационная система
+    email: 4ex4ever@mail.ru
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Локальный сервер разработки
+
+tags:
+  - name: medical-histories
+    description: Операции с медицинскими историями болезни
+  - name: patients
+    description: Операции с пациентами
+  - name: search
+    description: Поисковые операции
+
+paths:
+  /medical-histories/:
+    get:
+      tags:
+        - medical-histories
+      summary: Получить список историй болезни с пагинацией
+      description: Возвращает список медицинских историй болезни с возможностью фильтрации и сортировки
+      parameters:
+        - name: page
+          in: query
+          description: Номер страницы
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: size
+          in: query
+          description: Количество элементов на странице
+          required: false
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: search
+          in: query
+          description: Поиск по номеру, ФИО или диагнозу
+          required: false
+          schema:
+            type: string
+        - name: year
+          in: query
+          description: Фильтр по году
+          required: false
+          schema:
+            type: integer
+        - name: department
+          in: query
+          description: Фильтр по отделению
+          required: false
+          schema:
+            type: string
+        - name: trup
+          in: query
+          description: Фильтр по смертельным случаям
+          required: false
+          schema:
+            type: boolean
+        - name: payment_type
+          in: query
+          description: Фильтр по типу оплаты
+          required: false
+          schema:
+            type: string
+            enum: [oms, budget, other]
+        - name: result
+          in: query
+          description: Фильтр по исходу
+          required: false
+          schema:
+            type: string
+            enum: [died, discharged, transferred]
+        - name: sort_by
+          in: query
+          description: Поле для сортировки
+          required: false
+          schema:
+            type: string
+            enum: [date_in, date_out, year, number, department]
+        - name: sort_order
+          in: query
+          description: Порядок сортировки
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: Успешный ответ со списком историй
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedMedHistoryResponse"
+        "400":
+          description: Неверные параметры запроса
+        "500":
+          description: Внутренняя ошибка сервера
+    post:
+      tags:
+        - medical-histories
+      summary: Создать новую историю болезни
+      description: Создает новую запись медицинской истории болезни
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedHistoryCreate"
+      responses:
+        "201":
+          description: История болезни успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedHistory"
+        "400":
+          description: Неверные данные запроса
+        "409":
+          description: Конфликт (дубликат истории)
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/{year}/{number}:
+    get:
+      tags:
+        - medical-histories
+      summary: Получить историю болезни по номеру и году
+      description: Возвращает детальную информацию о конкретной истории болезни
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: number
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedHistoryDetail"
+        "404":
+          description: История не найдена
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/{id}:
+    put:
+      tags:
+        - medical-histories
+      summary: Обновить историю болезни
+      description: Обновляет информацию о существующей истории болезни
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedHistoryUpdate"
+      responses:
+        "200":
+          description: История успешно обновлена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedHistory"
+        "404":
+          description: История не найдена
+        "400":
+          description: Неверные данные запроса
+        "500":
+          description: Внутренняя ошибка сервера
+
+    delete:
+      tags:
+        - medical-histories
+      summary: Удалить историю болезни
+      description: Удаляет запись медицинской истории болезни
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: История успешно удалена
+        "404":
+          description: История не найдена
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/search:
+    get:
+      tags:
+        - search
+      summary: Расширенный поиск историй болезни
+      description: Поиск по всем параметрам с поддержкой сложных фильтров
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: patient_name
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: date_range_start
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: date_range_end
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: with_scan
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: with_defect
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Успешный ответ с результатами поиска
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedHistory"
+        "400":
+          description: Неверные параметры поиска
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/import:
+    post:
+      tags:
+        - medical-histories
+      summary: Импорт данных из МИС
+      description: Импортирует данные из файлов МИС (Excel/CSV)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл для импорта
+      responses:
+        "200":
+          description: Импорт успешно завершен
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+        "400":
+          description: Неверный формат файла или данных
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/export:
+    get:
+      tags:
+        - medical-histories
+      summary: Экспорт данных в Excel
+      description: Экспортирует данные в формате Excel с поддержкой фильтров
+      parameters:
+        - $ref: "#/components/parameters/searchQuery"
+        - $ref: "#/components/parameters/yearQuery"
+        - $ref: "#/components/parameters/departmentQuery"
+        - $ref: "#/components/parameters/trupQuery"
+      responses:
+        "200":
+          description: Excel файл с данными
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Неверные параметры запроса
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/stats:
+    get:
+      tags:
+        - medical-histories
+      summary: Получить статистику по историям болезни
+      description: Возвращает статистическую информацию
+      responses:
+        "200":
+          description: Статистика успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResponse"
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /medical-histories/check-duplicate/{year}/{number}:
+    get:
+      tags:
+        - medical-histories
+      summary: Проверить дубликаты истории болезни
+      description: Проверяет наличие дубликатов по номеру и году
+      parameters:
+        - $ref: "#/components/parameters/yearPath"
+        - $ref: "#/components/parameters/numberPath"
+      responses:
+        "200":
+          description: Результат проверки на дубликаты
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplicateCheckResponse"
+        "404":
+          description: История не найдена
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /patients/:
+    get:
+      tags:
+        - patients
+      summary: Получить список пациентов
+      description: Возвращает список пациентов с пагинацией
+      parameters:
+        - $ref: "#/components/parameters/pageQuery"
+        - $ref: "#/components/parameters/sizeQuery"
+        - name: search
+          in: query
+          description: Поиск по ФИО, СНИЛС или полису
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешный ответ со списком пациентов
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPatientResponse"
+        "400":
+          description: Неверные параметры запроса
+        "500":
+          description: Внутренняя ошибка сервера
+
+    post:
+      tags:
+        - patients
+      summary: Создать нового пациента
+      description: Создает новую запись пациента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientCreate"
+      responses:
+        "201":
+          description: Пациент успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "400":
+          description: Неверные данные запроса
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /patients/{id}:
+    get:
+      tags:
+        - patients
+      summary: Получить пациента по ID
+      description: Возвращает детальную информацию о пациенте
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Пациент не найден
+        "500":
+          description: Внутренняя ошибка сервера
+
+    put:
+      tags:
+        - patients
+      summary: Обновить данные пациента
+      description: Обновляет информацию о существующем пациенте
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientUpdate"
+      responses:
+        "200":
+          description: Пациент успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Пациент не найден
+        "400":
+          description: Неверные данные запроса
+        "500":
+          description: Внутренняя ошибка сервера
+
+    delete:
+      tags:
+        - patients
+      summary: Удалить пациента
+      description: Удаляет запись пациента
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Пациент успешно удален
+        "404":
+          description: Пациент не найден
+        "500":
+          description: Внутренняя ошибка сервера
+
+  /patients/search:
+    get:
+      tags:
+        - search
+      summary: Поиск пациентов
+      description: Поиск пациентов по различным критериям
+      parameters:
+        - name: q
+          in: query
+          description: Поисковый запрос
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Успешный ответ с результатами поиска
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+        "400":
+          description: Неверный поисковый запрос
+        "500":
+          description: Внутренняя ошибка сервера
+
+components:
+  schemas:
+    PaginatedMedHistoryResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedHistory"
+        total:
+          type: integer
+          example: 1245
+        page:
+          type: integer
+          example: 1
+        size:
+          type: integer
+          example: 20
+        pages:
+          type: integer
+          example: 63
+
+    MedHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        number:
+          type: string
+          example: "12345"
+        year:
+          type: integer
+          example: 2024
+        date_in:
+          type: string
+          format: date
+          example: "2024-01-15"
+        date_out:
+          type: string
+          format: date
+          example: "2024-01-25"
+        ds:
+          type: string
+          example: "J11 Грипп"
+        history_comment:
+          type: string
+          example: "Осложнения не выявлены"
+        department:
+          type: string
+          example: "Терапия"
+        month:
+          type: integer
+          example: 1
+        scan_conclusion:
+          type: string
+          example: "done"
+        defect_code:
+          type: string
+          example: "DEF001"
+        actualization_date:
+          type: string
+          format: date
+          example: "2024-01-30"
+        trup:
+          type: boolean
+          example: false
+        duplicate_check:
+          type: boolean
+          example: false
+        payment_type:
+          $ref: "#/components/schemas/PaymentType"
+        result:
+          $ref: "#/components/schemas/ResultType"
+        patient:
+          $ref: "#/components/schemas/Patient"
+        patient_id:
+          type: integer
+          example: 1
+        id_retention:
+          type: integer
+          nullable: true
+        last_movement:
+          type: integer
+          nullable: true
+
+    MedHistoryCreate:
+      type: object
+      required:
+        - number
+        - year
+      properties:
+        number:
+          type: string
+          example: "12345"
+        year:
+          type: integer
+          example: 2024
+        date_in:
+          type: string
+          format: date
+          nullable: true
+        date_out:
+          type: string
+          format: date
+          nullable: true
+        ds:
+          type: string
+          nullable: true
+        history_comment:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        month:
+          type: integer
+          nullable: true
+        scan_conclusion:
+          type: string
+          nullable: true
+        defect_code:
+          type: string
+          nullable: true
+        actualization_date:
+          type: string
+          format: date
+          nullable: true
+        trup:
+          type: boolean
+          default: false
+        duplicate_check:
+          type: boolean
+          default: false
+        payment_type:
+          $ref: "#/components/schemas/PaymentType"
+          nullable: true
+        result:
+          $ref: "#/components/schemas/ResultType"
+          nullable: true
+        patient_id:
+          type: integer
+          nullable: true
+
+    MedHistoryUpdate:
+      type: object
+      properties:
+        number:
+          type: string
+          nullable: true
+        year:
+          type: integer
+          nullable: true
+        date_in:
+          type: string
+          format: date
+          nullable: true
+        date_out:
+          type: string
+          format: date
+          nullable: true
+        ds:
+          type: string
+          nullable: true
+        history_comment:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        month:
+          type: integer
+          nullable: true
+        scan_conclusion:
+          type: string
+          nullable: true
+        defect_code:
+          type: string
+          nullable: true
+        actualization_date:
+          type: string
+          format: date
+          nullable: true
+        trup:
+          type: boolean
+          nullable: true
+        duplicate_check:
+          type: boolean
+          nullable: true
+        payment_type:
+          $ref: "#/components/schemas/PaymentType"
+          nullable: true
+        result:
+          $ref: "#/components/schemas/ResultType"
+          nullable: true
+        patient_id:
+          type: integer
+          nullable: true
+
+    MedHistoryDetail:
+      allOf:
+        - $ref: "#/components/schemas/MedHistory"
+        - type: object
+          properties:
+            movements:
+              type: array
+              items:
+                $ref: "#/components/schemas/MedicalHistoryMovement"
+
+    PaymentType:
+      type: string
+      enum:
+        - oms
+        - budget
+        - other
+      example: oms
+
+    ResultType:
+      type: string
+      enum:
+        - died
+        - discharged
+        - transferred
+      example: discharged
+
+    MedicalHistoryMovement:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        id_medhistory:
+          type: integer
+          example: 1
+        date:
+          type: string
+          format: date
+          example: "2024-01-15"
+        comment:
+          type: string
+          example: "Передано в архив"
+        subject:
+          type: string
+          example: "Архив"
+        change_at:
+          type: string
+          format: date
+          example: "2024-01-15"
+        previous_movement:
+          type: integer
+          nullable: true
+        location_type:
+          type: string
+          enum:
+            - archive
+            - department
+            - smo
+            - morgue
+            - other_org
+          example: archive
+
+    PaginatedPatientResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Patient"
+        total:
+          type: integer
+          example: 450
+        page:
+          type: integer
+          example: 1
+        size:
+          type: integer
+          example: 20
+        pages:
+          type: integer
+          example: 23
+
+    Patient:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        first_name:
+          type: string
+          example: "Иван"
+        last_name:
+          type: string
+          example: "Иванов"
+        patronymic:
+          type: string
+          example: "Иванович"
+        birthdate:
+          type: string
+          format: date
+          example: "1980-05-15"
+        police:
+          type: string
+          example: "1234567890123456"
+        SNILS:
+          type: string
+          example: "123-456-789 00"
+        id_smo:
+          type: integer
+          nullable: true
+        smo:
+          $ref: "#/components/schemas/SMO"
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+
+    PatientCreate:
+      type: object
+      required:
+        - last_name
+      properties:
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          example: "Иванов"
+        patronymic:
+          type: string
+          nullable: true
+        birthdate:
+          type: string
+          format: date
+          nullable: true
+        police:
+          type: string
+          nullable: true
+        SNILS:
+          type: string
+          nullable: true
+        id_smo:
+          type: integer
+          nullable: true
+
+    PatientUpdate:
+      type: object
+      properties:
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        patronymic:
+          type: string
+          nullable: true
+        birthdate:
+          type: string
+          format: date
+          nullable: true
+        police:
+          type: string
+          nullable: true
+        SNILS:
+          type: string
+          nullable: true
+        id_smo:
+          type: integer
+          nullable: true
+
+    SMO:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Астрамед"
+        address:
+          type: string
+          example: "Нижний Тагил, Серова 21, оф 3"
+        phone:
+          type: string
+          example: "+79123456789"
+
+    ImportResult:
+      type: object
+      properties:
+        total:
+          type: integer
+          example: 150
+        success:
+          type: integer
+          example: 145
+        failed:
+          type: integer
+          example: 5
+        duplicates:
+          type: integer
+          example: 3
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              row:
+                type: integer
+                example: 15
+              error:
+                type: string
+                example: "Некорректный номер ИБ"
+              data:
+                type: object
+        warnings:
+          type: array
+          items:
+            type: object
+            properties:
+              row:
+                type: integer
+                example: 5
+              warning:
+                type: string
+                example: "Отсутствует диагноз"
+              data:
+                type: object
+
+    StatsResponse:
+      type: object
+      properties:
+        total_histories:
+          type: integer
+          example: 1245
+        monthly_histories:
+          type: integer
+          example: 89
+        deaths:
+          type: integer
+          example: 12
+        duplicates:
+          type: integer
+          example: 5
+        pending_scans:
+          type: integer
+          example: 8
+        recent_additions:
+          type: integer
+          example: 23
+        department_stats:
+          type: array
+          items:
+            type: object
+            properties:
+              department:
+                type: string
+              count:
+                type: integer
+              percentage:
+                type: number
+
+    DuplicateCheckResponse:
+      type: object
+      properties:
+        is_duplicate:
+          type: boolean
+          example: false
+        duplicates:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedHistory"
+
+  parameters:
+    searchQuery:
+      name: search
+      in: query
+      description: Поиск по номеру, ФИО или диагнозу
+      required: false
+      schema:
+        type: string
+
+    pageQuery:
+      name: page
+      in: query
+      description: Номер страницы
+      required: false
+      schema:
+        type: integer
+        default: 1
+
+    sizeQuery:
+      name: size
+      in: query
+      description: Количество элементов на странице
+      required: false
+      schema:
+        type: integer
+        default: 20
+        maximum: 100
+
+    yearQuery:
+      name: year
+      in: query
+      description: Фильтр по году
+      required: false
+      schema:
+        type: integer
+
+    departmentQuery:
+      name: department
+      in: query
+      description: Фильтр по отделению
+      required: false
+      schema:
+        type: string
+
+    trupQuery:
+      name: trup
+      in: query
+      description: Фильтр по смертельным случаям
+      required: false
+      schema:
+        type: boolean
+
+    patientNameQuery:
+      name: patient_name
+      in: query
+      description: Поиск по ФИО пациента
+      required: false
+      schema:
+        type: string
+
+    dateRangeStartQuery:
+      name: date_range_start
+      in: query
+      description: Начальная дата диапазона (формат YYYY-MM-DD)
+      required: false
+      schema:
+        type: string
+        format: date
+
+    dateRangeEndQuery:
+      name: date_range_end
+      in: query
+      description: Конечная дата диапазона (формат YYYY-MM-DD)
+      required: false
+      schema:
+        type: string
+        format: date
+
+    withScanQuery:
+      name: with_scan
+      in: query
+      description: Фильтрация по наличию сканирования
+      required: false
+      schema:
+        type: boolean
+
+    withDefectQuery:
+      name: with_defect
+      in: query
+      description: Фильтрация по наличию дефекта
+      required: false
+      schema:
+        type: boolean
+
+    qQuery:
+      name: q
+      in: query
+      description: Поисковый запрос (общий поиск по пациентам)
+      required: true
+      schema:
+        type: string
+
+    yearPath:
+      name: year
+      in: path
+      required: true
+      schema:
+        type: integer
+
+    numberPath:
+      name: number
+      in: path
+      required: true
+      schema:
+        type: integer
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
+
+externalDocs:
+  description: Документация по API
+  url: http://localhost:8000/docs

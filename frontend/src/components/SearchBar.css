@@ -1,4 +1,4 @@
-/* components/SearchBar.css */
+/* frontend\src\components\SearchBar.css */
 .search-bar-card {
   margin-bottom: 24px;
 }
@@ -47,7 +47,7 @@
   .search-bar-card .ant-card-body {
     padding: 12px;
   }
-  
+
   .advanced-filters {
     padding: 12px;
   }

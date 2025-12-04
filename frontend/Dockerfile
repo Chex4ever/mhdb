@@ -1,13 +1,12 @@
-FROM node:25-alpine
-
+# frontend\Dockerfile
+FROM node:25-alpine as builder
 WORKDIR /app
-
 COPY package*.json ./
 RUN npm install
-
 COPY . .
-
 RUN npm run build
 
-RUN npm install -g serve
-CMD ["serve", "-s", "build", "-l", "3000"]
+FROM nginx:alpine
+COPY --from=builder /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/nginx.conf
+EXPOSE 3000

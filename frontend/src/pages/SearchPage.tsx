@@ -1,5 +1,5 @@
-// pages/SearchPage.tsx
-import React, { useState, useRef } from 'react';
+// frontend\src\pages\SearchPage.tsx
+import React, { useState, useRef } from "react";
 import {
   Card,
   Row,
@@ -21,7 +21,7 @@ import {
   Badge,
   Tabs,
   Empty,
-} from 'antd';
+} from "antd";
 import {
   SearchOutlined,
   FileTextOutlined,
@@ -35,12 +35,15 @@ import {
   PrinterOutlined,
   DownloadOutlined,
   ClearOutlined,
-} from '@ant-design/icons';
-import SearchBar, { SearchParams } from '../components/SearchBar';
-import MedicalHistoryTable from '../components/MedicalHistoryTable';
-import { useMedicalHistories, medicalHistoryService } from '../services/medicalHistoryService';
-import { MedicalHistory } from '../types';
-import './SearchPage.css';
+} from "@ant-design/icons";
+import SearchBar, { SearchParams } from "../components/SearchBar";
+import MedicalHistoryTable from "../components/MedicalHistoryTable";
+import {
+  useMedicalHistories,
+  medicalHistoryService,
+} from "../services/medicalHistoryService";
+import { MedicalHistory } from "../types";
+import "./SearchPage.css";
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -53,7 +56,7 @@ const SearchPage: React.FC = () => {
   const [exportModalVisible, setExportModalVisible] = useState(false);
   const [batchModalVisible, setBatchModalVisible] = useState(false);
   const [importModalVisible, setImportModalVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState('basic');
+  const [activeTab, setActiveTab] = useState("basic");
   const [form] = Form.useForm();
   const [exportForm] = Form.useForm();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -65,7 +68,7 @@ const SearchPage: React.FC = () => {
   } = useMedicalHistories(searchParams);
 
   const handleSearch = (params: SearchParams) => {
-    console.log('Search params:', params);
+    console.log("Search params:", params);
     setSearchParams(params);
   };
 
@@ -74,7 +77,10 @@ const SearchPage: React.FC = () => {
     form.resetFields();
   };
 
-  const handleRowSelection = (selectedRowKeys: React.Key[], selectedRows: MedicalHistory[]) => {
+  const handleRowSelection = (
+    selectedRowKeys: React.Key[],
+    selectedRows: MedicalHistory[]
+  ) => {
     setSelectedRows(selectedRows);
   };
 
@@ -85,52 +91,52 @@ const SearchPage: React.FC = () => {
         ...searchParams,
         ...values,
       });
-      
+
       // Создаем ссылку для скачивания
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = `export_${new Date().toISOString().slice(0, 10)}.xlsx`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-      
+
       setExportModalVisible(false);
-      message.success('Экспорт завершен успешно');
+      message.success("Экспорт завершен успешно");
     } catch (error) {
-      message.error('Ошибка при экспорте');
+      message.error("Ошибка при экспорте");
     }
   };
 
   const handleImport = async (file: File) => {
     try {
       await medicalHistoryService.importFromMIS(file);
-      message.success('Импорт завершен успешно');
+      message.success("Импорт завершен успешно");
       setImportModalVisible(false);
       refetch();
     } catch (error) {
-      message.error('Ошибка при импорте');
+      message.error("Ошибка при импорте");
     }
     return false;
   };
 
   const handleBatchOperation = (operation: string) => {
     if (selectedRows.length === 0) {
-      message.warning('Выберите хотя бы одну запись');
+      message.warning("Выберите хотя бы одну запись");
       return;
     }
 
     switch (operation) {
-      case 'print':
+      case "print":
         // Логика печати
         message.info(`Печать ${selectedRows.length} записей`);
         break;
-      case 'mark_death':
+      case "mark_death":
         // Логика отметки смертельных случаев
         message.info(`Отметить ${selectedRows.length} как смертельные`);
         break;
-      case 'update_location':
+      case "update_location":
         // Логика обновления местоположения
         setBatchModalVisible(true);
         break;
@@ -144,29 +150,35 @@ const SearchPage: React.FC = () => {
   // Статистика поиска
   const searchStats = {
     found: searchResults?.total || 0,
-    deaths: searchResults?.items?.filter(item => item.trup).length || 0,
-    duplicates: searchResults?.items?.filter(item => item.duplicate_check).length || 0,
-    pendingScans: searchResults?.items?.filter(item => 
-      item.trup && item.scan_conclusion !== 'done'
-    ).length || 0,
+    deaths: searchResults?.items?.filter((item) => item.trup).length || 0,
+    duplicates:
+      searchResults?.items?.filter((item) => item.duplicate_check).length || 0,
+    pendingScans:
+      searchResults?.items?.filter(
+        (item) => item.trup && item.scan_conclusion !== "done"
+      ).length || 0,
   };
 
   const rowSelection = {
     onChange: handleRowSelection,
-    selectedRowKeys: selectedRows.map(row => `${row.year}-${row.number}`),
+    selectedRowKeys: selectedRows.map((row) => `${row.year}-${row.number}`),
   };
 
   // Сохраненные поисковые запросы
   const savedSearches = [
-    { id: 1, name: 'Смертельные случаи за месяц', query: { trup: true } },
-    { id: 2, name: 'ИБ без сканов', query: { with_scan: false } },
-    { id: 3, name: 'Хирургическое отделение', query: { department: 'хирургия' } },
-    { id: 4, name: 'Дубликаты', query: { duplicate_check: true } },
+    { id: 1, name: "Смертельные случаи за месяц", query: { trup: true } },
+    { id: 2, name: "ИБ без сканов", query: { with_scan: false } },
+    {
+      id: 3,
+      name: "Хирургическое отделение",
+      query: { department: "хирургия" },
+    },
+    { id: 4, name: "Дубликаты", query: { duplicate_check: true } },
   ];
 
   return (
     <div className="search-page">
-      <Space direction="vertical" style={{ width: '100%' }} size="large">
+      <Space direction="vertical" style={{ width: "100%" }} size="large">
         {/* Заголовок */}
         <Card>
           <Row justify="space-between" align="middle">
@@ -200,11 +212,11 @@ const SearchPage: React.FC = () => {
         {/* Сохраненные поиски */}
         <Card title="Сохраненные поисковые запросы">
           <Space wrap>
-            {savedSearches.map(search => (
+            {savedSearches.map((search) => (
               <Tag
                 key={search.id}
                 color="blue"
-                style={{ cursor: 'pointer', padding: '4px 8px' }}
+                style={{ cursor: "pointer", padding: "4px 8px" }}
                 onClick={() => setSearchParams(search.query)}
               >
                 {search.name}
@@ -225,7 +237,7 @@ const SearchPage: React.FC = () => {
               onToggleAdvanced={() => setAdvancedSearch(!advancedSearch)}
             />
           </TabPane>
-          
+
           <TabPane tab="Расширенный поиск" key="advanced">
             <Card>
               <Form
@@ -243,10 +255,13 @@ const SearchPage: React.FC = () => {
                   <Col span={8}>
                     <Form.Item name="year" label="Год">
                       <Select placeholder="Выберите год" allowClear>
-                        {Array.from({ length: 10 }, (_, i) => 
-                          new Date().getFullYear() - i
-                        ).map(year => (
-                          <Option key={year} value={year}>{year}</Option>
+                        {Array.from(
+                          { length: 10 },
+                          (_, i) => new Date().getFullYear() - i
+                        ).map((year) => (
+                          <Option key={year} value={year}>
+                            {year}
+                          </Option>
                         ))}
                       </Select>
                     </Form.Item>
@@ -280,12 +295,12 @@ const SearchPage: React.FC = () => {
                 <Row gutter={[16, 16]}>
                   <Col span={8}>
                     <Form.Item name="date_in_start" label="Дата поступления с">
-                      <DatePicker style={{ width: '100%' }} />
+                      <DatePicker style={{ width: "100%" }} />
                     </Form.Item>
                   </Col>
                   <Col span={8}>
                     <Form.Item name="date_in_end" label="по">
-                      <DatePicker style={{ width: '100%' }} />
+                      <DatePicker style={{ width: "100%" }} />
                     </Form.Item>
                   </Col>
                   <Col span={8}>
@@ -301,17 +316,29 @@ const SearchPage: React.FC = () => {
 
                 <Row gutter={[16, 16]}>
                   <Col span={6}>
-                    <Form.Item name="trup" label="Смертельный случай" valuePropName="checked">
+                    <Form.Item
+                      name="trup"
+                      label="Смертельный случай"
+                      valuePropName="checked"
+                    >
                       <Switch />
                     </Form.Item>
                   </Col>
                   <Col span={6}>
-                    <Form.Item name="duplicate_check" label="Дубль" valuePropName="checked">
+                    <Form.Item
+                      name="duplicate_check"
+                      label="Дубль"
+                      valuePropName="checked"
+                    >
                       <Switch />
                     </Form.Item>
                   </Col>
                   <Col span={6}>
-                    <Form.Item name="scan_conclusion" label="Скан заключения" valuePropName="checked">
+                    <Form.Item
+                      name="scan_conclusion"
+                      label="Скан заключения"
+                      valuePropName="checked"
+                    >
                       <Switch checkedChildren="Есть" unCheckedChildren="Нет" />
                     </Form.Item>
                   </Col>
@@ -324,7 +351,11 @@ const SearchPage: React.FC = () => {
 
                 <Form.Item>
                   <Space>
-                    <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      icon={<SearchOutlined />}
+                    >
                       Поиск
                     </Button>
                     <Button onClick={handleReset} icon={<ClearOutlined />}>
@@ -384,7 +415,10 @@ const SearchPage: React.FC = () => {
               <SearchOutlined />
               <span>Результаты поиска</span>
               {searchStats.found > 0 && (
-                <Badge count={searchStats.found} style={{ backgroundColor: '#52c41a' }} />
+                <Badge
+                  count={searchStats.found}
+                  style={{ backgroundColor: "#52c41a" }}
+                />
               )}
             </Space>
           }
@@ -397,20 +431,20 @@ const SearchPage: React.FC = () => {
                 <>
                   <Button
                     icon={<PrinterOutlined />}
-                    onClick={() => handleBatchOperation('print')}
+                    onClick={() => handleBatchOperation("print")}
                   >
                     Печать
                   </Button>
                   <Button
                     icon={<FilePdfOutlined />}
-                    onClick={() => handleBatchOperation('mark_death')}
+                    onClick={() => handleBatchOperation("mark_death")}
                   >
                     Отметить смерти
                   </Button>
                   <Button
                     type="primary"
                     icon={<DownloadOutlined />}
-                    onClick={() => handleBatchOperation('update_location')}
+                    onClick={() => handleBatchOperation("update_location")}
                   >
                     Групповое действие
                   </Button>
@@ -483,7 +517,7 @@ const SearchPage: React.FC = () => {
           form={exportForm}
           layout="vertical"
           initialValues={{
-            format: 'excel',
+            format: "excel",
             include_all: true,
           }}
         >
@@ -494,15 +528,26 @@ const SearchPage: React.FC = () => {
               <Option value="pdf">PDF (.pdf)</Option>
             </Select>
           </Form.Item>
-          
-          <Form.Item name="include_all" label="Данные для экспорта" valuePropName="checked">
-            <Switch checkedChildren="Все поля" unCheckedChildren="Только основные" />
+
+          <Form.Item
+            name="include_all"
+            label="Данные для экспорта"
+            valuePropName="checked"
+          >
+            <Switch
+              checkedChildren="Все поля"
+              unCheckedChildren="Только основные"
+            />
           </Form.Item>
-          
-          <Form.Item name="with_scans" label="Включить сканы" valuePropName="checked">
+
+          <Form.Item
+            name="with_scans"
+            label="Включить сканы"
+            valuePropName="checked"
+          >
             <Switch />
           </Form.Item>
-          
+
           <Alert
             type="info"
             message="Экспорт может занять несколько минут в зависимости от объема данных"
@@ -519,13 +564,13 @@ const SearchPage: React.FC = () => {
         onCancel={() => setImportModalVisible(false)}
         width={500}
       >
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space direction="vertical" style={{ width: "100%" }}>
           <Alert
             type="info"
             message="Поддерживаемые форматы: Excel (.xlsx, .xls), CSV (.csv)"
             showIcon
           />
-          
+
           <Upload
             accept=".xlsx,.xls,.csv"
             beforeUpload={handleImport}
@@ -535,9 +580,10 @@ const SearchPage: React.FC = () => {
               Выберите файл для импорта
             </Button>
           </Upload>
-          
+
           <Text type="secondary">
-            Файл должен содержать следующие колонки: Год, № ИБ, ФИО, Отделение, Диагноз, Дата поступления, Дата выписки
+            Файл должен содержать следующие колонки: Год, № ИБ, ФИО, Отделение,
+            Диагноз, Дата поступления, Дата выписки
           </Text>
         </Space>
       </Modal>
@@ -549,7 +595,7 @@ const SearchPage: React.FC = () => {
         onOk={() => {
           // Логика сохранения
           setBatchModalVisible(false);
-          message.success('Обновление выполнено');
+          message.success("Обновление выполнено");
         }}
         onCancel={() => setBatchModalVisible(false)}
         width={400}
@@ -589,7 +635,7 @@ const StatisticCard: React.FC<{
   icon: React.ReactNode;
 }> = ({ title, value, color, icon }) => (
   <Card size="small">
-    <Space direction="vertical" align="center" style={{ width: '100%' }}>
+    <Space direction="vertical" align="center" style={{ width: "100%" }}>
       <div style={{ fontSize: 32, color }}>{value}</div>
       <Text type="secondary">{title}</Text>
       <div style={{ color, fontSize: 20 }}>{icon}</div>

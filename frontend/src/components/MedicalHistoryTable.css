@@ -1,4 +1,4 @@
-/* components/MedicalHistoryTable.css */
+/* frontend\src\components\MedicalHistoryTable.css */
 .medical-history-table .ant-table-row {
   transition: background-color 0.3s;
 }
@@ -35,7 +35,7 @@
   .medical-history-table .ant-table {
     font-size: 12px;
   }
-  
+
   .medical-history-table .ant-table-thead > tr > th,
   .medical-history-table .ant-table-tbody > tr > td {
     padding: 8px 4px;

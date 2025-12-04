@@ -1,4 +1,4 @@
-/* components/Layout.css */
+/* frontend\src\components\Layout.css */
 .logo {
   height: 64px;
   display: flex;
@@ -25,11 +25,11 @@
     height: 100vh;
     z-index: 1000;
   }
-  
+
   .ant-layout {
     margin-left: 0 !important;
   }
-  
+
   .ant-layout-sider-collapsed + .ant-layout {
     margin-left: 0 !important;
   }

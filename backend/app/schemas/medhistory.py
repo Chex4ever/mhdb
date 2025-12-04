@@ -20,9 +20,16 @@ class MedHistoryBase(BaseModel):
     date_out: Optional[date] = None
     ds: Optional[str] = None
     history_comment: Optional[str] = None
+    department: Optional[str] = None
+    month: Optional[int] = None
+    scan_conclusion: Optional[str] = None
+    defect_code: Optional[str] = None
+    actualization_date: Optional[date] = None
     id_patient: Optional[int] = None
     payment_type: Optional[PaymentType] = None
     result: Optional[ResultType] = None
+    trup: Optional[bool] = False
+    duplicate_check: Optional[bool] = False
     id_retention: Optional[int] = None
     last_movement: Optional[int] = None
 
